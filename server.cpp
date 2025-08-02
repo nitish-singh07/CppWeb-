@@ -234,13 +234,17 @@ svr.Get("/movie_summary", [](const Request& req, Response& res) {
 
 
     // Leaderboard page
-    svr.Get("/leaderboard_ranking", [](const Request& req, Response& res) {
+svr.Get("/leaderboard_ranking", [](const Request& req, Response& res) {
     try {
         pqxx::connection conn = connect_db();
         pqxx::work txn(conn);
 
         pqxx::result leaderboard_result = txn.exec(
-            "SELECT id, name, description, cover_url, votes, user_id FROM movies ORDER BY votes DESC"
+            "SELECT movies.id, movies.name, movies.description, movies.cover_url, movies.votes, "
+            "movies.user_id, users.username "
+            "FROM movies "
+            "JOIN users ON movies.user_id = users.id "
+            "ORDER BY votes DESC"
         );
 
         std::string json = "{";
@@ -255,7 +259,8 @@ svr.Get("/movie_summary", [](const Request& req, Response& res) {
             json += "\"description\":\"" + leaderboard_result[i]["description"].as<std::string>() + "\",";
             json += "\"cover_url\":\"" + leaderboard_result[i]["cover_url"].as<std::string>() + "\",";
             json += "\"votes\":" + leaderboard_result[i]["votes"].as<std::string>() + ",";
-            json += "\"user_id\":" + leaderboard_result[i]["user_id"].as<std::string>();
+            json += "\"user_id\":" + leaderboard_result[i]["user_id"].as<std::string>() + ",";
+            json += "\"username\":\"" + leaderboard_result[i]["username"].as<std::string>() + "\"";
             json += "}";
         }
 
@@ -270,6 +275,7 @@ svr.Get("/movie_summary", [](const Request& req, Response& res) {
         res.set_content("{\"error\": \"Failed to fetch leaderboard\"}", "application/json");
     }
 });
+
 
 
     // Handle voting
