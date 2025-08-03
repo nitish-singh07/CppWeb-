@@ -268,7 +268,11 @@
           <span class="logo-icon">🎬</span>
           <span>C++ Movies</span>
         </div>
-        <a href="/" class="back-btn">Back to Home</a>
+        <button class="back-btn" onclick="window.history.back()">
+          Go Back
+        </button>
+
+        <!-- <a href="/dashboard" class="back-btn">Back to Dashboard</a> -->
       </header>
 
       <h1>Movie Leaderboard</h1>
@@ -291,9 +295,7 @@
       // Fetch leaderboard data
       async function loadLeaderboard() {
         try {
-          const response = await fetch(
-            "http://localhost:8080/leaderboard_ranking"
-          );
+          const response = await fetch("/leaderboard_ranking");
           const data = await response.json();
 
           // Sort movies by votes (descending)

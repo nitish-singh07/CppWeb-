@@ -194,11 +194,30 @@ svr.Get("/movie_summary", [](const Request& req, Response& res) {
             "SELECT COUNT(*) AS movie_count, COALESCE(SUM(votes), 0) AS total_votes FROM movies WHERE user_id = $1",
             user_id
         );
+         pqxx::result ranking_result = txn.exec_params(R"(
+            SELECT rank FROM (
+                SELECT user_id,
+                       COALESCE(SUM(votes), 0) AS total_votes,
+                       RANK() OVER (ORDER BY COALESCE(SUM(votes), 0) DESC) AS rank
+                FROM movies
+                GROUP BY user_id
+            ) AS ranked
+            WHERE user_id = $1
+        )", user_id);
+
+
 
         std::string json = "{";
 
         json += std::string("\"movie_count\":") + summary_result[0]["movie_count"].c_str() + ",";
         json += std::string("\"total_votes\":") + summary_result[0]["total_votes"].c_str() + ",";
+
+         if (!ranking_result.empty()) {
+            json += std::string("\"ranking\":") + ranking_result[0]["rank"].c_str() + ",";
+        } else {
+            json += "\"ranking\":null,";
+        }
+
 
         json += "\"movies\":[";
         for (size_t i = 0; i < movie_result.size(); ++i) {

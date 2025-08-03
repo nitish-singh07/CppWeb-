@@ -466,7 +466,7 @@
             </a>
           </li>
           <li class="nav-item">
-            <a href="#" class="nav-link">
+            <a href="#your-movie" class="nav-link">
               <span class="nav-icon">🎞️</span>
               <span>My Movies</span>
             </a>
@@ -490,7 +490,7 @@
             <div class="user-avatar" id="userInitials">U</div>
             <div>
               <div class="user-name" id="username">User</div>
-              <div class="user-id">User #<span id="userId">0</span></div>
+              <div class="user-id">User <span id="userId">0</span></div>
             </div>
           </div>
         </div>
@@ -516,7 +516,7 @@
           </div>
           <div class="stat-card">
             <div class="stat-title">Community Rank</div>
-            <div class="stat-value">#<span id="userRank">-</span></div>
+            <div class="stat-value"><span id="userRank">-</span></div>
           </div>
         </div>
 
@@ -556,7 +556,7 @@
           <form id="movieForm" method="POST" action="/add_movie"></form>
         </div>
 
-        <h2 class="section-title">Your Movie Collection</h2>
+        <h2 class="section-title" id="your-movie">Your Movie Collection</h2>
         <div class="movie-grid" id="movieGrid"></div>
       </main>
     </div>
@@ -580,14 +580,13 @@
       // Fetch movie data
       async function fetchMovieData() {
         try {
-          const response = await fetch(
-            `http://localhost:8080/movie_summary?user_id=${userId}`
-          );
+          const response = await fetch(`/movie_summary?user_id=${userId}`);
           const data = await response.json();
 
           // Update stats
           document.getElementById("movieCount").textContent = data.movie_count;
           document.getElementById("totalVotes").textContent = data.total_votes;
+          document.getElementById("userRank").textContent = data.ranking;
 
           // Render movies
           const movieGrid = document.getElementById("movieGrid");
